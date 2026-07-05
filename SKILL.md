@@ -27,6 +27,8 @@ Goal: create a consistent, reusable handoff backup that survives model/session c
    - session tokens
 3. Persist the backup using `scripts/summary_backup.py`.
 4. Update project memory and daily memory when paths are provided or inferable.
+   The memory entries carry the summary text in full (backup path is only a
+   link), so the memory system can see the handoff content directly.
 5. Reply with only the created/updated paths and a short completion note.
 
 ## Standard file destinations
@@ -47,17 +49,30 @@ If the project already has a known backup file or project memory file, append/up
    - Examples: `laike`, `vaso`, `beango`, `mifiya`.
    - If unknown, use `general` and note that project slug was inferred.
 2. Draft backup Markdown using the template in `references/backup-template.md`.
-3. Save the draft to a temp file.
-4. Run:
+3. Write a 3-10 line key-point summary (goal, key decisions, next steps). The
+   script writes this summary **in full** into project memory and daily
+   memory; the backup file path is added only as a link.
+4. Save the draft and the summary to temp files created with `mktemp` (never
+   reuse a fixed path), then run the script. Delete the temp files after the
+   script succeeds:
 
 ```bash
+DRAFT="$(mktemp)"
+SUMMARY="$(mktemp)"
+# ...把備份草稿寫入 "$DRAFT"、3-10 行重點摘要寫入 "$SUMMARY"，然後：
 python3 <skill_dir>/scripts/summary_backup.py \
   --workspace /path/to/workspace \
   --project <slug> \
   --title "<human readable title>" \
-  --content-file /tmp/backup.md \
+  --content-file "$DRAFT" \
+  --summary-file "$SUMMARY" \
   --project-memory memory/project_<slug>.md
+rm -f "$DRAFT" "$SUMMARY"  # 腳本成功後刪除暫存檔
 ```
+
+If `--summary-file` is omitted, the script falls back to the first 12
+non-empty, non-heading lines of the content as the digest — prefer providing
+an explicit summary.
 
 Use `--daily-memory auto` unless the user explicitly disables daily memory.
 
