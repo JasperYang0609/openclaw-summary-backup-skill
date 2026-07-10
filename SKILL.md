@@ -88,3 +88,13 @@ Final reply should be short:
 ```
 
 If the script blocks on a suspected secret, do not bypass it. Redact the content and re-run.
+
+## Post-run self-check
+
+Maintainers should run this after changing the backup script or skill workflow:
+
+```bash
+python3 scripts/post_run_check.py
+```
+
+The check creates a temporary workspace backup, verifies project and daily memory were updated, confirms the summary text was persisted in memory, and verifies the secret scan blocks suspicious credentials. If it fails, treat the skill as unsafe to release until the failing condition is fixed.
