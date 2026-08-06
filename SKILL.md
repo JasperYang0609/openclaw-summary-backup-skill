@@ -25,11 +25,24 @@ Goal: create a consistent, reusable handoff backup that survives model/session c
    - service account JSON contents
    - private keys
    - session tokens
-3. Persist the backup using `scripts/summary_backup.py`.
-4. Update project memory and daily memory when paths are provided or inferable.
+3. Persist the backup using `scripts/summary_backup.py`; keep the emitted `.manifest.json` beside the backup.
+4. Before claiming a recovery-ready artifact, run `scripts/verify_summary_backup.py <backup> --restore-canary`.
+5. Update project memory and daily memory when paths are provided or inferable.
    The memory entries carry the summary text in full (backup path is only a
    link), so the memory system can see the handoff content directly.
-5. Reply with only the created/updated paths and a short completion note.
+6. Reply with only the created/updated paths and a short completion note.
+
+## Scope boundary
+
+This skill creates a **project/session handoff backup**, not a full OpenClaw workspace or Discord disaster-recovery backup. It does not copy every workspace file, validate channel cursors, or replace `openclaw-discord-server-backup`.
+
+Every generated Markdown backup has a sibling `<backup>.manifest.json` containing only its filename, byte count, and SHA-256. Verify it before relying on the artifact:
+
+```bash
+python3 <skill_dir>/scripts/verify_summary_backup.py /path/to/backup.md --restore-canary
+```
+
+The restore canary copies only into an automatically removed temporary directory. It never writes into the real workspace.
 
 ## Standard file destinations
 
@@ -84,6 +97,7 @@ Final reply should be short:
 已完成總結備份。
 
 備份檔：`...`
+Manifest：`....manifest.json`
 已更新：`...`, `...`
 ```
 
