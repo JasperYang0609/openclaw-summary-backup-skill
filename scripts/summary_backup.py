@@ -14,6 +14,8 @@ import re
 import sys
 from pathlib import Path
 
+from backup_integrity import write_manifest_exclusive
+
 SECRET_PATTERNS = [
     ("OpenAI/Anthropic style API key", re.compile(r"\b(?:sk-[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{20,})\b")),
     ("GitHub token", re.compile(r"\b(?:gh[opsu]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b")),
@@ -105,6 +107,8 @@ def create_backup_file(backup_dir: Path, stem: str, text: str) -> Path:
         try:
             with candidate.open("x", encoding="utf-8") as f:
                 f.write(text)
+                f.flush()
+                os.fsync(f.fileno())
         except FileExistsError:
             continue
         return candidate
@@ -175,6 +179,11 @@ def main() -> int:
 
     header = f"<!-- summary-backup generated {now.isoformat()} -->\n\n"
     backup_path = create_backup_file(backup_dir, f"{project}_summary_backup_{stamp}", header + content)
+    try:
+        manifest_path = write_manifest_exclusive(backup_path)
+    except OSError as exc:
+        print(f"ERROR: 無法建立備份完整性 manifest：{exc}", file=sys.stderr)
+        return 2
 
     if not summary_text:
         summary_text = "\n".join(f"- {line}" for line in build_digest(content))
@@ -193,6 +202,7 @@ def main() -> int:
         updated.append(dm_path)
 
     print("backup_path=" + str(backup_path))
+    print("manifest_path=" + str(manifest_path))
     for p in updated:
         print("updated=" + str(p))
     return 0
