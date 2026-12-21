@@ -59,7 +59,7 @@ If the project already has a known backup file or project memory file, append/up
 ## Workflow
 
 1. Identify project/client slug.
-   - Examples: `laike`, `vaso`, `beango`, `mifiya`.
+   - Examples: `demo-team`, `project-alpha`, `studio`, `service-desk`.
    - If unknown, use `general` and note that project slug was inferred.
 2. Draft backup Markdown using the template in `references/backup-template.md`.
 3. Write a 3-10 line key-point summary (goal, key decisions, next steps). The
